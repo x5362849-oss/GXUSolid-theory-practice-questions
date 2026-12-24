@@ -160,3 +160,46 @@ body {
   padding: 3px 12px; border-radius: 99px;
   opacity: .75; pointer-events: none; z-index: 50;
 }
+
+/* 公式速查 */
+.fchapter {
+  display: flex; align-items: center; gap: 8px;
+  margin: 18px 14px 8px; font-size: 15px; font-weight: 700; color: var(--brand);
+}
+.fchapter::before { content: ''; width: 4px; height: 16px; border-radius: 2px; background: var(--brand); }
+.fcount {
+  background: var(--brand-soft); color: var(--brand);
+  font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 8px;
+}
+.fcard {
+  background: var(--card); border-radius: var(--radius);
+  margin: 0 14px 10px; padding: 12px 14px;
+  box-shadow: 0 1px 4px rgba(232,99,140,.10);
+  cursor: pointer;
+}
+.fcard.open { box-shadow: 0 2px 8px rgba(232,99,140,.16); }
+.fhead { display: flex; align-items: baseline; gap: 8px; }
+.fno {
+  flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--brand);
+  background: var(--brand-soft); padding: 1px 7px; border-radius: 8px;
+}
+.fname { flex: 1; font-size: 14.5px; font-weight: 600; line-height: 1.4; }
+.fsrc { flex-shrink: 0; font-size: 11px; color: var(--sub); white-space: nowrap; }
+.fla {
+  margin-top: 6px; padding: 10px 6px; overflow-x: auto;
+  background: var(--bg); border-radius: 10px;
+  text-align: center; font-size: 15px;
+}
+.fla .katex-display { margin: 6px 0; }
+.ffield {
+  margin-top: 8px; padding: 8px 10px;
+  background: var(--bg); border-radius: 10px;
+  font-size: 13px; color: var(--ink); line-height: 1.7;
+}
+.flabel {
+  display: inline-block; font-size: 11px; font-weight: 700; color: var(--brand);
+  margin-right: 6px; padding: 0 6px; border-radius: 6px;
+  background: var(--brand-soft);
+}
+.ftip { margin-top: 6px; font-size: 12px; color: var(--sub); text-align: center; }
+.fcard.open .ftip { display: none; }

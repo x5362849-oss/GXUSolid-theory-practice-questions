@@ -104,6 +104,11 @@
           <span class="txt">题库浏览<small>按章节/题型筛选，支持搜索</small></span>
           <span class="arrow">›</span>
         </button>
+        <button class="menu-item" onclick="renderFormulas()">
+          <span class="ico">📐</span>
+          <span class="txt">公式速查<small>${FM.reduce((s, c) => s + c.items.length, 0)} 条核心公式 · ${FM.length} 大专题</small></span>
+          <span class="arrow">›</span>
+        </button>
         ${history.length ? `<button class="menu-item" onclick="resetAll()">
           <span class="ico">🗑️</span>
           <span class="txt" style="color:var(--bad)">清空刷题记录</span>
@@ -297,6 +302,63 @@
       ? qListHTML(list)
       : `<div class="empty">没有符合条件的题目</div>`;
     renderMath(document.getElementById('qarea'));
+  }
+
+  // 公式速查
+  const FM = window.FORMULAS || [];
+  let fFilter = { chapter: '全部', kw: '', open: new Set() };
+  window.renderFormulas = function () {
+    currentView = 'formula';
+    app.innerHTML = `
+      ${topbar('公式速查 📐', 'goHome()')}
+      <div class="searchbox"><input id="fkw" placeholder="搜索公式名称、符号、用法…" value="${esc(fFilter.kw)}" oninput="fkwChanged(this.value)"></div>
+      <div class="chips" id="fChips">
+        ${['全部', ...FM.map(c => c.chapter)].map(c =>
+          `<button class="chip ${fFilter.chapter === c ? 'on' : ''}" onclick="setFChapter('${esc(c)}')">${esc(c)}</button>`).join('')}
+      </div>
+      <div id="farea"></div>
+    `;
+    paintFList();
+  };
+  window.fkwChanged = function (v) { fFilter.kw = v.trim(); paintFList(); };
+  window.setFChapter = function (c) { fFilter.chapter = c; renderFormulas(); };
+  window.toggleFormula = function (no) {
+    fFilter.open.has(no) ? fFilter.open.delete(no) : fFilter.open.add(no);
+    paintFList();
+  };
+
+  function filteredF() {
+    const kw = fFilter.kw;
+    return FM.map(c => ({ chapter: c.chapter, items: c.items.filter(it => {
+      if (fFilter.chapter !== '全部' && c.chapter !== fFilter.chapter) return false;
+      if (kw && !(it.name + it.latex.join(' ') + it.symbols + it.usage + it.src).includes(kw)) return false;
+      return true;
+    })})).filter(c => c.items.length);
+  }
+  function paintFList() {
+    const area = document.getElementById('farea');
+    const list = filteredF();
+    const total = list.reduce((s, c) => s + c.items.length, 0);
+    if (!total) { area.innerHTML = `<div class="empty">没有匹配的公式</div>`; return; }
+    area.innerHTML = list.map(c => `
+      <div class="fchapter">${esc(c.chapter)}<span class="fcount">${c.items.length}</span></div>
+      ${c.items.map(it => {
+        const open = fFilter.open.has(it.no);
+        return `
+        <div class="fcard ${open ? 'open' : ''}" onclick="toggleFormula('${it.no}')">
+          <div class="fhead">
+            <span class="fno">${it.no}</span>
+            <span class="fname">${esc(it.name)}</span>
+            <span class="fsrc">${esc(it.src)}</span>
+          </div>
+          <div class="fla">${it.latex.map(l => '$$' + l + '$$').join('')}</div>
+          ${open ? `
+            ${it.symbols ? `<div class="ffield"><span class="flabel">符号含义</span>${esc(it.symbols)}</div>` : ''}
+            ${it.usage ? `<div class="ffield"><span class="flabel">怎么用</span>${esc(it.usage)}</div>` : ''}
+          ` : `<div class="ftip">点击展开符号含义与用法</div>`}
+        </div>`;
+      }).join('')}`).join('');
+    renderMath(area);
   }
 
   // 重置
